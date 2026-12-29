@@ -1,0 +1,124 @@
+<?php
+/**
+ * Функции и определения темы bank-beru.
+ *
+ * Точка входа PHP-логики темы. Здесь объявляются константы, подключаются
+ * модули из inc/ и регистрируются базовые возможности темы.
+ *
+ * @package Bank_Beru
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Версия темы. Используется как fallback-версия для ассетов,
+ * если файл недоступен для filemtime().
+ */
+if ( ! defined( 'BANK_BERU_VERSION' ) ) {
+	define( 'BANK_BERU_VERSION', '0.1.0' );
+}
+
+/**
+ * Абсолютный путь к каталогу темы (без завершающего слэша).
+ */
+if ( ! defined( 'BANK_BERU_DIR' ) ) {
+	define( 'BANK_BERU_DIR', get_template_directory() );
+}
+
+/**
+ * URL каталога темы (без завершающего слэша).
+ */
+if ( ! defined( 'BANK_BERU_URI' ) ) {
+	define( 'BANK_BERU_URI', get_template_directory_uri() );
+}
+
+/**
+ * Подключение PHP-модулей темы из каталога inc/.
+ *
+ * Обязательные модули перечислены явно. Остальные файлы inc/*.php
+ * подключаются автоматически, чтобы новые модули не требовали правки
+ * functions.php. Отсутствующие файлы молча пропускаются.
+ *
+ * @return void
+ */
+function bank_beru_load_modules() {
+	$modules = array(
+		'enqueue.php',
+	);
+
+	foreach ( $modules as $module ) {
+		$path = BANK_BERU_DIR . '/inc/' . $module;
+
+		if ( file_exists( $path ) ) {
+			require_once $path;
+		}
+	}
+
+	$extra_modules = glob( BANK_BERU_DIR . '/inc/*.php' );
+
+	if ( is_array( $extra_modules ) ) {
+		foreach ( $extra_modules as $module_path ) {
+			$module_name = basename( $module_path );
+
+			if ( '.' === substr( $module_name, 0, 1 ) ) {
+				continue;
+			}
+
+			if ( in_array( $module_name, $modules, true ) ) {
+				continue;
+			}
+
+			if ( file_exists( $module_path ) ) {
+				require_once $module_path;
+			}
+		}
+	}
+}
+bank_beru_load_modules();
+
+/**
+ * Регистрация базовых возможностей темы.
+ *
+ * Выполняется на хуке after_setup_theme. Сторонние плагины не требуются,
+ * всё работает на чистом WordPress 6.x.
+ *
+ * @return void
+ */
+function bank_beru_setup() {
+	load_theme_textdomain( 'bank-beru', BANK_BERU_DIR . '/languages' );
+
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support(
+		'html5',
+		array(
+			'search-form',
+			'comment-form',
+			'comment-list',
+			'gallery',
+			'caption',
+			'style',
+			'script',
+		)
+	);
+	add_theme_support(
+		'custom-logo',
+		array(
+			'height'               => 60,
+			'width'                => 200,
+			'flex-height'          => true,
+			'flex-width'           => true,
+			'unlink-homepage-logo' => true,
+		)
+	);
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'responsive-embeds' );
+
+	register_nav_menus(
+		array(
+			'primary' => esc_html__( 'Основное меню', 'bank-beru' ),
+			'footer'  => esc_html__( 'Меню в футере', 'bank-beru' ),
+		)
+	);
+}
+add_action( 'after_setup_theme', 'bank_beru_setup' );
